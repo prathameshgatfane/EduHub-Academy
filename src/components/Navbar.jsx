@@ -1,104 +1,152 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Phone, Mail, GraduationCap } from "lucide-react";
+import { Menu, X, Search, GraduationCap, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useUser } from "@/context/UserContext";
 
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About" },
   { to: "/placements", label: "Placements" },
-  { to: "/companies", label: "Companies" },
   { to: "/gallery", label: "Gallery" },
   { to: "/courses", label: "Courses" },
-  { to: "/knowledge-hub", label: "KnowledgeHub" },
+  { to: "/knowledge-hub", label: "Knowledge Hub" },
   { to: "/contact", label: "Contact" },
 ];
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const { searchQuery, setSearchQuery, userType, clearPersonalization } = useUser();
   const location = useLocation();
 
+  // Scroll effect
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
 
-  useEffect(() => {
-    setIsOpen(false);
-  }, [location]);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <>
-      
-
-      {/* Main Navbar */}
-      <nav className={`fixed w-[95%] left-1/2 -translate-x-1/2 top-4 z-50 glass rounded-2xl transition-all duration-500 ${scrolled ? "py-2 shadow-2xl" : "py-4 shadow-lg"}`}>
+      <nav
+        className={`fixed w-full top-0 z-50 transition-all duration-300 
+        bg-[#2563eb] ${scrolled ? "py-2 shadow-lg" : "py-4"}`}
+      >
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-14">
-            <Link to="/" className="flex items-center gap-2 group">
-              <div className="w-10 h-10 bg-edu-blue rounded-xl flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-transform">
+          <div className="flex items-center justify-between h-14 gap-4">
+
+            {/* LOGO */}
+            <Link to="/" className="flex items-center gap-2">
+              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#2563eb] shadow-md">
                 <GraduationCap className="w-6 h-6" />
               </div>
-              <span className="font-heading font-black text-xl tracking-tighter text-slate-900">ClickInnovate<span className="text-edu-pink">Academy</span></span>
+              <span className="hidden sm:block font-black text-xl text-white">
+                ClickInnovate<span className="text-[#e5629d]">EduHub</span>
+              </span>
             </Link>
 
-            {/* Desktop Nav */}
-            <div className="hidden lg:flex items-center gap-2">
+            {/* SEARCH BAR */}
+            <div className="hidden md:flex items-center flex-1 max-w-md relative">
+              <Search className="absolute left-4 w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search courses (JEE, M2...)"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-white rounded-xl py-2.5 pl-11 pr-4 text-sm outline-none"
+              />
+            </div>
+
+            {/* NAV LINKS */}
+            <div className="hidden lg:flex items-center gap-3">
               {navLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
-                  className={`px-4 py-2 text-sm font-bold rounded-xl transition-all ${
+                  className={`px-4 py-2 rounded-xl text-sm font-bold transition-all
+                  ${
                     location.pathname === link.to
-                      ? "bg-edu-blue text-white shadow-md shadow-blue-200"
-                      : "text-slate-600 hover:text-edu-blue hover:bg-edu-blue/5"
+                      ? "bg-[#e5629d] text-white"
+                      : "text-[#e5629d] hover:text-white hover:bg-[#e5629d]"
                   }`}
                 >
                   {link.label}
                 </Link>
               ))}
-              <div className="h-6 w-[1px] bg-slate-200 mx-2"></div>
-              <Link to="/student-login">
-                <Button className="bg-edu-pink hover:bg-pink-700 text-white rounded-xl px-6 font-bold border-0 shadow-lg shadow-pink-200 transition-all hover:scale-105 active:scale-95">
-                  Student Portal
-                </Button>
-              </Link>
+
+              {/* USER / LOGIN */}
+              {userType ? (
+                <div className="flex items-center gap-2 ml-2">
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-white rounded-xl">
+                    <User className="w-4 h-4 text-[#2563eb]" />
+                    <span className="text-xs font-bold text-gray-700">
+                      {userType}
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={clearPersonalization}
+                    className="p-2 text-white hover:bg-edu-pink rounded-xl"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <Link to="/student-login">
+                  <Button className="bg-[#e5629d] hover:bg-pink-700 text-white rounded-xl px-4 py-2 text-sm font-bold">
+                    Student Login
+                  </Button>
+                </Link>
+              )}
             </div>
 
-            {/* Mobile Toggle */}
-            <button onClick={() => setIsOpen(!isOpen)} className="lg:hidden text-slate-800 p-2 hover:bg-slate-100 rounded-xl transition-colors">
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+            {/* MOBILE BUTTON */}
+            <div className="lg:hidden">
+              <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="text-white"
+              >
+                {isOpen ? <X /> : <Menu />}
+              </button>
+            </div>
+
           </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* MOBILE MENU */}
         {isOpen && (
-          <div className="lg:hidden mt-4 bg-white/95 rounded-2xl shadow-2xl border border-slate-100 overflow-hidden mx-2">
-            <div className="flex flex-col p-2">
+          <div className="lg:hidden bg-white shadow-md">
+            <div className="flex flex-col p-4 gap-3">
+
+              <input
+                type="text"
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full border rounded-xl p-2"
+              />
+
               {navLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
-                  className={`px-4 py-4 rounded-xl text-sm font-bold transition-all ${
-                    location.pathname === link.to
-                      ? "bg-edu-blue text-white"
-                      : "text-slate-600 hover:bg-slate-50"
-                  }`}
+                  className="text-[#e5629d] font-bold p-2"
                 >
                   {link.label}
                 </Link>
               ))}
-              <div className="grid grid-cols-2 gap-2 mt-4 p-2">
-                <Link to="/student-login">
-                  <Button className="w-full bg-edu-pink hover:bg-pink-700 text-white rounded-xl font-bold py-6 shadow-lg shadow-pink-100">Student Portal</Button>
-                </Link>
-                <Link to="/admin">
-                  <Button variant="outline" className="w-full border-slate-200 text-slate-600 rounded-xl font-bold py-6">Admin</Button>
-                </Link>
-              </div>
+
+              <Link to="/student-login">
+                <Button className="w-full bg-[#e5629d] text-white">
+                  Student Login
+                </Button>
+              </Link>
+
             </div>
           </div>
         )}

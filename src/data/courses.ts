@@ -7,24 +7,24 @@ export const courseCategories = [
 
 export const courses = [
   // 5th-10th Standard
-  { id: 1, title: "Mathematics (5th-10th)", category: "5th-10th Standard", description: "Complete mathematics foundation from basic arithmetic to algebra and geometry.", price: "₹2,000", rating: 4.8, students: "1.2K+", duration: "12 Months", image: "📐" },
-  { id: 2, title: "Science (5th-10th)", category: "5th-10th Standard", description: "Physics, Chemistry & Biology fundamentals with practical experiments.", price: "₹2,500", rating: 4.7, students: "980+", duration: "12 Months", image: "🔬" },
-  { id: 3, title: "English (5th-10th)", category: "5th-10th Standard", description: "Grammar, comprehension, creative writing & spoken English skills.", price: "₹2,000", rating: 4.6, students: "850+", duration: "12 Months", image: "📝" },
-  { id: 4, title: "Hindi (5th-10th)", category: "5th-10th Standard", description: "Hindi literature, grammar and composition mastery.", price: "₹2,000", rating: 4.5, students: "720+", duration: "12 Months", image: "📖" },
+  { id: 1, title: "Mathematics (5th-10th)", category: "5th-10th Standard", description: "Complete mathematics foundation from basic arithmetic to algebra and geometry.", price: "₹2,000", rating: 4.8, students: "1.2K+", duration: "12 Months", icon: "Calculator" },
+  { id: 2, title: "Science (5th-10th)", category: "5th-10th Standard", description: "Physics, Chemistry & Biology fundamentals with practical experiments.", price: "₹2,500", rating: 4.7, students: "980+", duration: "12 Months", icon: "FlaskConical" },
+  { id: 3, title: "English (5th-10th)", category: "5th-10th Standard", description: "Grammar, comprehension, creative writing & spoken English skills.", price: "₹2,000", rating: 4.6, students: "850+", duration: "12 Months", icon: "PenTool" },
+  { id: 4, title: "Hindi (5th-10th)", category: "5th-10th Standard", description: "Hindi literature, grammar and composition mastery.", price: "₹2,000", rating: 4.5, students: "720+", duration: "12 Months", icon: "BookOpen" },
   // 11th & 12th
-  { id: 5, title: "Physics (11th-12th)", category: "11th & 12th", description: "Advanced physics with JEE/NEET preparation. Mechanics to modern physics.", price: "₹4,000", rating: 4.9, students: "1.5K+", duration: "12 Months", image: "⚛️" },
-  { id: 6, title: "Chemistry (11th-12th)", category: "11th & 12th", description: "Organic, inorganic & physical chemistry for board & competitive exams.", price: "₹4,000", rating: 4.8, students: "1.3K+", duration: "12 Months", image: "🧪" },
-  { id: 7, title: "Biology (11th-12th)", category: "11th & 12th", description: "Complete biology for NEET with diagrams and practical approach.", price: "₹3,500", rating: 4.7, students: "1.1K+", duration: "12 Months", image: "🧬" },
-  { id: 8, title: "Accounts (11th-12th)", category: "11th & 12th", description: "Accounting fundamentals, financial statements and CA foundation prep.", price: "₹3,500", rating: 4.6, students: "900+", duration: "12 Months", image: "📊" },
+  { id: 5, title: "Physics (11th-12th)", category: "11th & 12th", description: "Advanced physics with JEE/NEET preparation. Mechanics to modern physics.", price: "₹4,000", rating: 4.9, students: "1.5K+", duration: "12 Months", icon: "Zap" },
+  { id: 6, title: "Chemistry (11th-12th)", category: "11th & 12th", description: "Organic, inorganic & physical chemistry for board & competitive exams.", price: "₹4,000", rating: 4.8, students: "1.3K+", duration: "12 Months", icon: "TestTube2" },
+  { id: 7, title: "Biology (11th-12th)", category: "11th & 12th", description: "Complete biology for NEET with diagrams and practical approach.", price: "₹3,500", rating: 4.7, students: "1.1K+", duration: "12 Months", icon: "Dna" },
+  { id: 8, title: "Accounts (11th-12th)", category: "11th & 12th", description: "Accounting fundamentals, financial statements and CA foundation prep.", price: "₹3,500", rating: 4.6, students: "900+", duration: "12 Months", icon: "BarChart3" },
   // Graduation
-  { id: 9, title: "B.Tech Coaching", category: "Graduation", description: "Engineering subjects tutoring with semester-wise preparation.", price: "₹8,000", rating: 4.8, students: "650+", duration: "Per Semester", image: "🎓" },
-  { id: 10, title: "B.Com Coaching", category: "Graduation", description: "Commerce subjects including taxation, auditing, and business law.", price: "₹6,000", rating: 4.5, students: "480+", duration: "Per Semester", image: "💼" },
-  { id: 11, title: "BCA Coaching", category: "Graduation", description: "Computer applications, programming, data structures and DBMS.", price: "₹7,000", rating: 4.7, students: "520+", duration: "Per Semester", image: "💻" },
+  { id: 9, title: "B.Tech Coaching", category: "Graduation", description: "Engineering subjects tutoring with semester-wise preparation.", price: "₹8,000", rating: 4.8, students: "650+", duration: "Per Semester", icon: "GraduationCap" },
+  { id: 10, title: "B.Com Coaching", category: "Graduation", description: "Commerce subjects including taxation, auditing, and business law.", price: "₹6,000", rating: 4.5, students: "480+", duration: "Per Semester", icon: "Briefcase" },
+  { id: 11, title: "BCA Coaching", category: "Graduation", description: "Computer applications, programming, data structures and DBMS.", price: "₹7,000", rating: 4.7, students: "520+", duration: "Per Semester", icon: "Laptop" },
   // Tech Courses
-  { id: 12, title: "Web Development", category: "Tech Courses", description: "Full-stack web development: HTML, CSS, JavaScript, React, Node.js.", price: "₹12,000", rating: 4.9, students: "2K+", duration: "6 Months", image: "🌐" },
-  { id: 13, title: "ReactJS Mastery", category: "Tech Courses", description: "Advanced React with hooks, Redux, Next.js and deployment.", price: "₹10,000", rating: 4.9, students: "1.8K+", duration: "4 Months", image: "⚛️" },
-  { id: 14, title: "Python Programming", category: "Tech Courses", description: "Python from basics to advanced: Django, data science, automation.", price: "₹10,000", rating: 4.8, students: "1.6K+", duration: "5 Months", image: "🐍" },
-  { id: 15, title: "JavaScript Complete", category: "Tech Courses", description: "ES6+, DOM, async programming, APIs and modern JS frameworks.", price: "₹8,000", rating: 4.7, students: "1.4K+", duration: "4 Months", image: "🟨" },
+  { id: 12, title: "Web Development", category: "Tech Courses", description: "Full-stack web development: HTML, CSS, JavaScript, React, Node.js.", price: "₹12,000", rating: 4.9, students: "2K+", duration: "6 Months", icon: "Globe" },
+  { id: 13, title: "ReactJS Mastery", category: "Tech Courses", description: "Advanced React with hooks, Redux, Next.js and deployment.", price: "₹10,000", rating: 4.9, students: "1.8K+", duration: "4 Months", icon: "Atom" },
+  { id: 14, title: "Python Programming", category: "Tech Courses", description: "Python from basics to advanced: Django, data science, automation.", price: "₹10,000", rating: 4.8, students: "1.6K+", duration: "5 Months", icon: "Code2" },
+  { id: 15, title: "JavaScript Complete", category: "Tech Courses", description: "ES6+, DOM, async programming, APIs and modern JS frameworks.", price: "₹8,000", rating: 4.7, students: "1.4K+", duration: "4 Months", icon: "FileJson" },
 ];
 
 export const featuredCourses = courses.filter(c => [1, 5, 9, 12, 13, 14, 6, 15].includes(c.id));

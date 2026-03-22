@@ -4,19 +4,27 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import ContactForm from "@/components/ContactForm";
-import { featuredCourses, testimonials, companies } from "@/data/courses";
+import UserSelection from "@/components/UserSelection";
+import { useUser } from "@/context/UserContext";
+import { featuredCourses, testimonials, companies, courses } from "@/data/courses";
 import { 
   Users, Award, Building2, BookOpen, Star, 
   ChevronLeft, ChevronRight, CheckCircle2, 
-  Lightbulb, Target, Clock, PlayCircle 
+  Lightbulb, Target, Clock, PlayCircle, 
+  Search, Rocket, Monitor, Cog, HardHat, Zap, Heart, ShieldCheck,
+  Calculator, FlaskConical, PenTool, TestTube2, Dna, BarChart3, Briefcase, GraduationCap, Laptop, Globe, Atom, Code2, FileJson, Mail, MapPin, Phone
 } from "lucide-react";
+
+const courseIcons = {
+  Calculator, FlaskConical, PenTool, BookOpen, Zap, TestTube2, Dna, BarChart3,
+  GraduationCap, Briefcase, Laptop, Globe, Atom, Code2, FileJson
+};
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 
 const stats = [
   { icon: Users, value: 10000, suffix: "+", label: "Students Trained" },
@@ -34,33 +42,94 @@ const whyChoose = [
 
 const heroSlides = [
   {
-    title: "Join the Best Learning Institute",
-    subtitle: "Empowering students with quality education since 2015.",
+    title: "Shape Your Future with EduHub",
+    subtitle: "Empowering students with quality education since 2025.",
     cta: "Explore Courses",
     link: "/courses",
-    bg: "bg-edu-blue"
+    bg: "https://media.gettyimages.com/id/2197390338/photo/mature-professor-talking-on-a-class-at-lecture-hall.jpg?s=612x612&w=0&k=20&c=uw1q0AWclEXhoKTNwpGE2RCMhcQcKruwmQAAve5smM4=",
+    color: "bg-edu-blue"
   },
   {
     title: "100% Placement Assistance",
     subtitle: "Get placed in top companies with our expert guidance.",
     cta: "View Placements",
     link: "/placements",
-    bg: "bg-edu-pink"
+    bg: "https://media.gettyimages.com/id/2122148349/photo/writing-an-exam-at-the-university.jpg?s=612x612&w=0&k=20&c=LgVzLcd_cxNDQrolZFFqg7AIQnTd_xBrvdWfr-eVoK8=",
+    color: "bg-edu-pink"
   },
   {
-    title: "Unlock Your Potential Today",
+    title: "Master Modern Technologies",
     subtitle: "Learn cutting-edge skills from industry experts.",
     cta: "Book Free Demo",
     link: "/contact",
-    bg: "bg-edu-red-brown"
+    bg: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2072&auto=format&fit=crop",
+    color: "bg-edu-red-brown"
   }
 ];
 
-const demoVideos = [
-  { id: 1, title: "Web Development Demo", duration: "10:25", thumbnail: "🌐" },
-  { id: 2, title: "ReactJS Advanced Demo", duration: "12:40", thumbnail: "⚛️" },
-  { id: 3, title: "Python for Beginners", duration: "08:15", thumbnail: "🐍" },
+const demoCategories = [
+  { id: "5th-10th", title: "5th–10th", icon: BookOpen, desc: "Foundations for school success." },
+  { id: "11th-12th", title: "11th–12th", icon: Award, desc: "Board exam excellence." },
+  { id: "JEE", title: "JEE", icon: Rocket, desc: "Engineering entrance prep." },
+  { id: "NEET", title: "NEET", icon: Heart, desc: "Medical entrance prep." },
+  { id: "CET", title: "CET", icon: Target, desc: "State level entrance prep." },
+  { id: "Engineering", title: "Engineering", icon: GraduationCap, desc: "Technical mastery." },
 ];
+
+const demoVideos = [
+  { id: "jee", title: "JEE Advanced Strategy", youtubeId: "ScMzIvxBSi4", thumbnail: "https://images.unsplash.com/photo-1629853920708-8e6c464c502b?q=80&w=2070&auto=format&fit=crop" },
+  { id: "neet", title: "NEET Biology Masterclass", youtubeId: "c_sB4aF0xZg", thumbnail: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=2070&auto=format&fit=crop" },
+  { id: "programming", title: "React Web Dev Course", youtubeId: "bMknfKXIFA8", thumbnail: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=2070&auto=format&fit=crop" }
+];
+
+const courseImages = {
+  "5th-10th Standard": "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=2070&auto=format&fit=crop",
+  "11th & 12th": "https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=2070&auto=format&fit=crop",
+  "Graduation": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop",
+  "Tech Courses": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2072&auto=format&fit=crop"
+};
+
+const categoriesList = [
+  { id: "5th-10th", title: "5th-10th", image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=2070&auto=format&fit=crop", desc: "Foundations for school success." },
+  { id: "11th-12th", title: "11th-12th (PCM/PCB)", image: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=2070&auto=format&fit=crop", desc: "Board exam excellence." },
+  { id: "JEE", title: "JEE", image: "https://images.unsplash.com/photo-1629853920708-8e6c464c502b?q=80&w=2070&auto=format&fit=crop", desc: "Engineering entrance prep." },
+  { id: "NEET", title: "NEET", image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=2070&auto=format&fit=crop", desc: "Medical entrance prep." },
+  { id: "CET", title: "CET", image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=2070&auto=format&fit=crop", desc: "State level entrance prep." },
+  { id: "Engineering", title: "Engineering", image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2072&auto=format&fit=crop", desc: "Technical mastery." }
+];
+
+function VideoCard({ video }) {
+  const [isPlaying, setIsPlaying] = useState(false);
+  return (
+    <div className="relative group rounded-[2.5rem] overflow-hidden bg-slate-900 border-4 border-white/10 aspect-video shadow-2xl flex flex-col">
+      {!isPlaying ? (
+        <>
+          <img src={video.thumbnail} alt={video.title} className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-80 transition-opacity duration-500 group-hover:scale-105" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10 bg-black/10">
+            <button 
+              onClick={() => setIsPlaying(true)}
+              className="w-16 h-16 bg-edu-blue rounded-full flex items-center justify-center text-white shadow-xl shadow-blue-500/30 hover:scale-110 transition-transform mb-6 border-2 border-white/20 hover:bg-edu-pink hover:border-edu-pink"
+            >
+              <PlayCircle className="w-8 h-8 fill-current text-white translate-x-0.5" />
+            </button>
+            <h3 className="text-2xl font-black text-white drop-shadow-lg">{video.title}</h3>
+          </div>
+        </>
+      ) : (
+        <iframe 
+          width="100%" 
+          height="100%" 
+          src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1`} 
+          title="YouTube video player" 
+          frameBorder="0" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+          allowFullScreen
+          className="w-full h-full absolute inset-0"
+        ></iframe>
+      )}
+    </div>
+  );
+}
 
 /**
  * Animated Counter Component
@@ -101,42 +170,92 @@ function AnimatedCounter({ target, suffix }) {
 }
 
 const Home = () => {
+  const { userType, levelTwo, levelThree, searchQuery } = useUser();
+
+  // Simple filtering logic for demo purposes
+  const filteredCourses = courses.filter(course => {
+    const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          course.category.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    if (searchQuery) return matchesSearch;
+
+    if (!userType) return true; // Show all if no user type
+
+    if (userType === "School Student") return course.category === "5th-10th Standard";
+    if (userType === "11th-12th Student") return course.category === "11th & 12th";
+    if (userType === "Engineering Student") return course.category === "Graduation" || course.category === "Tech Courses";
+    if (userType === "Parent") return true; // Parents see everything / trust indicators
+
+    return true;
+  });
+
+  const companiesLogos = [
+  // TECH GIANTS
+  { src: "https://cdn.simpleicons.org/google/4285f4/80", name: "Google" },
+  { src: "https://cdn.simpleicons.org/microsoft/00bcf2/80", name: "Microsoft" },
+  { src: "https://cdn.simpleicons.org/amazonaws/ff9900/80", name: "AWS" },
+  { src: "https://cdn.simpleicons.org/netflix/e50914/80", name: "Netflix" },
+  
+  // ENTERPRISE
+  { src: "https://cdn.simpleicons.org/facebook/1877f2/80", name: "Meta" },
+  { src: "https://cdn.simpleicons.org/ibm/006699/80", name: "IBM" },
+  { src: "https://cdn.simpleicons.org/salesforce/00a1e0/80", name: "Salesforce" },
+  { src: "https://cdn.simpleicons.org/intel/0071c5/80", name: "Intel" },
+  
+  // DEV TOOLS
+  { src: "https://cdn.simpleicons.org/atlassian/0030a0/80", name: "Atlassian" },
+  { src: "https://cdn.simpleicons.org/adobe/a42032/80", name: "Adobe" },
+  { src: "https://cdn.simpleicons.org/oracle/f80000/80", name: "Oracle" },
+  { src: "https://cdn.simpleicons.org/sap/0f52a5/80", name: "SAP" }
+];
+
+
   return (
-    <div className="overflow-hidden">
+    <div className="overflow-hidden bg-white">
+      <UserSelection />
+      
       {/* Hero Carousel Section */}
       <section className="relative">
-        <Carousel className="w-full" opts={{ loop: true }}>
+        <Carousel className="w-full" opts={{ loop: true }} plugins={[Autoplay({ delay: 4000 })]}>
           <CarouselContent>
             {heroSlides.map((slide, index) => (
               <CarouselItem key={index} className="pl-0">
-                <div className={`h-[500px] md:h-[650px] ${slide.bg} flex items-center justify-center text-center text-white px-4 relative overflow-hidden`}>
-                   {/* Background Decorative Circles */}
-                   <div className="absolute top-[-10%] left-[-5%] w-64 h-64 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
-                   <div className="absolute bottom-[-10%] right-[-5%] w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
+                <div className="relative h-[600px] md:h-[750px] w-full flex items-center justify-center overflow-hidden">
+                   {/* Background Image with Overlay */}
+                   <div 
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 scale-105 group-hover:scale-100"
+                    style={{ backgroundImage: `url(${slide.bg})` }}
+                   ></div>
+                   <div className={`absolute inset-0 ${slide.color} opacity-80 mix-blend-multiply`}></div>
+                   <div className="absolute inset-0 bg-slate-900/60"></div>
                    
                    <motion.div 
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity:0 , y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8 }}
-                    className="max-w-4xl relative z-10"
+                    className="max-w-4xl relative z-10 text-center text-white px-6"
                    >
-                    <span className="inline-block bg-white/20 px-4 py-1.5 rounded-full text-sm font-semibold mb-6 backdrop-blur-md">
-                      🏆 #1 Rated Learning Institute
-                    </span>
-                    <h1 className="font-heading font-extrabold text-5xl md:text-7xl mb-6 leading-tight">
+                    <motion.span 
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="inline-block bg-white/20 px-6 py-2 rounded-full text-sm font-black mb-8 backdrop-blur-md border border-white/20 uppercase tracking-[0.2em]"
+                    >
+                      Empowering Excellence
+                    </motion.span>
+                    <h1 className="font-heading font-black text-5xl md:text-8xl mb-8 leading-none tracking-tighter">
                       {slide.title}
                     </h1>
-                    <p className="text-xl md:text-2xl text-white/80 mb-10 font-light max-w-2xl mx-auto">
+                    <p className="text-xl md:text-3xl text-white/80 mb-12 font-medium max-w-2xl mx-auto leading-relaxed">
                       {slide.subtitle}
                     </p>
-                    <div className="flex flex-wrap justify-center gap-4">
+                    <div className="flex flex-wrap justify-center gap-6">
                       <Link to={slide.link}>
-                        <Button className="bg-white text-gray-900 hover:bg-gray-100 rounded-full h-14 px-10 text-lg font-bold shadow-xl transition-all hover:scale-105">
+                        <Button className="bg-white text-slate-900 hover:bg-edu-pink hover:text-white rounded-2xl h-16 px-12 text-xl font-black shadow-2xl transition-all hover:scale-105 active:scale-95">
                           {slide.cta}
                         </Button>
                       </Link>
                       <Link to="/contact">
-                        <Button variant="outline" className="border-white/40 text-black hover:bg-white/10 rounded-full h-14 px-10 text-lg backdrop-blur-sm">
+                        <Button variant="outline" className="border-white/40 text-black md:text-black hover:bg-white/20 rounded-2xl h-16 px-12 text-xl font-bold backdrop-blur-sm transition-all border-2">
                           Book Free Demo
                         </Button>
                       </Link>
@@ -146,26 +265,28 @@ const Home = () => {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-            <CarouselPrevious className="relative left-0 pointer-events-auto bg-white/10 border-0 hover:bg-white/20 text-white h-12 w-12" />
-          </div>
-          <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-            <CarouselNext className="relative right-0 pointer-events-auto bg-white/10 border-0 hover:bg-white/20 text-white h-12 w-12" />
-          </div>
         </Carousel>
       </section>
 
-      {/* Marquee Companies Section */}
-      <section className="py-10 bg-white dark:bg-slate-900 border-b">
+     {/* Marquee Companies Section */}
+      <section className="py-12 bg-slate-50 border-y border-slate-100">
         <div className="container mx-auto px-4">
-          <p className="text-center text-gray-500 uppercase tracking-widest text-sm font-bold mb-8">Trusted by Top Tech giants</p>
-          <div className="relative overflow-hidden group">
-            <div className="flex animate-scroll-left whitespace-nowrap">
-              {[...companies, ...companies].map((c, i) => (
-                <div key={i} className="inline-flex items-center justify-center mx-8 md:mx-16 px-6 py-4 rounded-xl bg-gray-50 dark:bg-slate-800 transition-all hover:shadow-md">
-                   <span className="text-2xl md:text-3xl font-heading font-black bg-clip-text text-transparent bg-gradient-to-r from-gray-400 to-gray-600 opacity-60 hover:opacity-100 transition-opacity">
-                    {c}
-                   </span>
+          <p className="text-center text-slate-400 uppercase tracking-[0.3em] text-xs font-black mb-10">
+            Our Strategic Partners & Recruiters
+          </p>
+          <div className="relative overflow-hidden">
+            <div className="flex animate-scroll-left whitespace-nowrap gap-8 items-center">
+              {[
+                // Duplicate array for seamless loop
+                ...companiesLogos, ...companiesLogos
+              ].map((logo, i) => (
+                <div key={i} className="inline-flex items-center justify-center px-8 py-6 group">
+                  <img 
+                    src={logo.src} 
+                    alt={logo.name}
+                    className="h-12 w-auto max-h-16 object-contain opacity-60 group-hover:opacity-100 transition-all duration-300 group-hover:scale-110"
+                    loading="lazy"
+                  />
                 </div>
               ))}
             </div>
@@ -173,9 +294,29 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-20 bg-slate-50 dark:bg-slate-950">
+
+      {/* Stats Section with Personalization Context */}
+      <section className="py-24 bg-pink-50">
         <div className="container mx-auto px-4">
+          {userType && (
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-20 p-8 rounded-[2.5rem] bg-slate-50 border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-8"
+            >
+              <div className="flex items-center gap-6 text-center md:text-left">
+                <div className="w-16 h-16 bg-edu-blue rounded-2xl flex items-center justify-center text-white shadow-xl">
+                  <Star className="w-8 h-8 fill-current" />
+                </div>
+                <div>
+                  <h2 className="text-2xl md:text-3xl font-black text-slate-900">Recommended for you</h2>
+                  <p className="text-slate-500 font-bold text-lg">Showing content for <span className="text-edu-pink">{levelThree || levelTwo || userType}</span></p>
+                </div>
+              </div>
+              <Button onClick={() => window.location.reload()} variant="outline" className="rounded-xl border-slate-200 font-bold text-slate-600">Change Profile</Button>
+            </motion.div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
             {stats.map((s, i) => (
               <motion.div 
@@ -183,174 +324,247 @@ const Home = () => {
                 initial={{ opacity: 0, scale: 0.9 }} 
                 whileInView={{ opacity: 1, scale: 1 }} 
                 viewport={{ once: true }} 
-                className="text-center group"
+                className="text-center group p-10 rounded-[2.5rem] hover:bg-slate-50 transition-colors duration-500"
               >
-                <div className="w-16 h-16 bg-edu-blue/10 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-edu-blue transition-colors duration-500">
-                  <s.icon className="w-8 h-8 text-edu-blue group-hover:text-white transition-colors duration-500" />
+                <div className="w-20 h-20 bg-edu-blue/10 rounded-3xl flex items-center justify-center mx-auto mb-8 group-hover:bg-edu-blue transition-colors duration-500 shadow-sm group-hover:shadow-xl group-hover:shadow-blue-200">
+                  <s.icon className="w-10 h-10 text-edu-blue group-hover:text-white transition-colors duration-500" />
                 </div>
                 <AnimatedCounter target={s.value} suffix={s.suffix} />
-                <p className="text-slate-500 mt-2 font-medium text-lg">{s.label}</p>
+                <p className="text-slate-400 mt-4 font-bold text-lg uppercase tracking-widest">{s.label}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Free Demo Classes (Videos) Section */}
-      <section className="py-24 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+      {/* Free Demo Classes Section */}
+      <section className="py-32 bg-edu-blue text-white relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-1/4 h-full bg-edu-pink opacity-20 blur-[120px]"></div>
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8 text-center md:text-left">
             <div className="max-w-2xl">
-              <span className="text-edu-pink font-bold uppercase tracking-wider mb-4 block">Learn Before You Join</span>
-              <h2 className="font-heading font-bold text-4xl md:text-5xl text-slate-900 dark:text-white">Free Demo Classes</h2>
-              <p className="text-slate-500 text-lg mt-4">Watch our expert faculty in action. Experience the quality of teaching that makes us the best in the industry.</p>
+              <span className="text-edu-pink font-black uppercase tracking-[0.3em] mb-6 block drop-shadow-sm">Unlock Your Potential</span>
+              <h2 className="font-heading font-black text-5xl md:text-7xl leading-tight text-white drop-shadow-md">Free Demo Classes</h2>
+              <p className="text-blue-100 text-xl mt-6 leading-relaxed font-medium">Watch our expert faculty in action. Experience the quality of teaching before you enroll.</p>
             </div>
             <Link to="/courses">
-              <Button variant="link" className="text-edu-blue font-bold text-lg p-0 hover:no-underline flex items-center gap-2">
-                Explore More Classes <ChevronRight className="w-5 h-5" />
+              <Button className="bg-white hover:bg-edu-pink text-edu-blue hover:text-white rounded-2xl h-16 px-10 text-xl font-black shadow-2xl flex items-center gap-4 transition-all">
+                View All Sessions <ChevronRight className="w-6 h-6" />
               </Button>
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
             {demoVideos.map((video, i) => (
               <motion.div 
-                key={video.id}
+                key={i}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
-                className="group cursor-pointer"
               >
-                <div className="video-container mb-6 relative group">
-                  <div className="absolute inset-0 bg-slate-900/40 flex items-center justify-center group-hover:bg-slate-900/60 transition-all duration-300">
-                    <PlayCircle className="w-20 h-20 text-white/80 group-hover:text-white group-hover:scale-110 transition-all duration-300 drop-shadow-2xl" />
-                  </div>
-                  <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-xs px-3 py-1 rounded-full font-bold">
-                    PREVIEW
-                  </div>
-                  <div className="absolute bottom-4 right-4 bg-edu-blue px-3 py-1 rounded text-white text-xs font-bold">
-                    {video.duration}
-                  </div>
-                  <div className="w-full h-full bg-slate-100 flex items-center justify-center text-8xl">
-                    {video.thumbnail}
-                  </div>
-                </div>
-                <h3 className="font-heading font-bold text-xl mb-2 group-hover:text-edu-blue transition-colors">
-                  {video.title}
-                </h3>
-                <p className="text-slate-500">Industry Expert | Certified Academy Session</p>
+                <VideoCard video={video} />
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Why Choose Us */}
-      <section className="py-24 bg-edu-red-brown text-white relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-white/5 skew-x-[-20deg] translate-x-1/2"></div>
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="font-heading font-bold text-4xl md:text-5xl mb-4">Why EduHub Academy?</h2>
-            <div className="h-1.5 w-24 bg-edu-pink mx-auto"></div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {whyChoose.map((item, i) => (
-              <motion.div 
-                key={i} 
-                initial={{ opacity: 0, y: 20 }} 
-                whileInView={{ opacity: 1, y: 0 }}
-                className="bg-white/10 backdrop-blur-md p-8 rounded-2xl hover:bg-white/20 transition-all border border-white/10 group h-full"
-              >
-                <item.icon className="w-12 h-12 text-edu-pink mb-6 group-hover:scale-110 transition-transform" />
-                <h3 className="font-heading font-bold text-xl mb-4">{item.title}</h3>
-                <p className="text-white/70 leading-relaxed text-lg">{item.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Courses Carousel */}
-      <section className="py-24 bg-slate-50 dark:bg-slate-950">
+      {/* Featured / Personalized Courses Section */}
+      <section className="py-32 bg-white">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="font-heading font-bold text-4xl text-slate-900 dark:text-white mb-4">Top Featured Courses</h2>
-            <p className="text-slate-500 text-lg max-w-2xl mx-auto">Our most popular industry-standard courses designed for your career growth.</p>
+          <div className="flex items-center justify-between mb-20">
+            <div>
+              <h2 className="font-heading font-black text-4xl md:text-6xl text-slate-900 mb-4 tracking-tighter">
+                {searchQuery ? "Search Results" : userType ? "Customized For You" : "Featured Courses"}
+              </h2>
+              <p className="text-slate-400 text-xl font-bold uppercase tracking-widest">{filteredCourses.length} Courses Available</p>
+            </div>
+            <div className="hidden md:flex gap-4">
+              <Link to="/courses">
+                <Button variant="ghost" className="font-black text-edu-blue text-lg hover:bg-blue-50">See All Courses</Button>
+              </Link>
+            </div>
           </div>
           
-          <Carousel className="w-full max-w-6xl mx-auto" opts={{ align: "start" }}>
-            <CarouselContent>
-              {featuredCourses.map((course) => (
-                <CarouselItem key={course.id} className="md:basis-1/2 lg:basis-1/3 p-4">
-                  <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
-                    <Card className="group hover:shadow-2xl transition-all duration-500 border-0 shadow-lg rounded-2xl overflow-hidden h-full flex flex-col">
-                      <div className="bg-slate-200 h-48 flex items-center justify-center text-7xl group-hover:scale-105 transition-transform duration-700">
-                        {course.image}
-                      </div>
-                      <CardContent className="p-8 flex-1 flex flex-col">
-                        <span className="text-xs font-black uppercase tracking-widest text-white bg-edu-blue px-3 py-1 rounded-full mb-4 inline-block w-fit">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            <AnimatePresence>
+              {filteredCourses.slice(0, 6).map((course) => (
+                <motion.div 
+                  key={course.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                >
+                  <Card className="group hover:-translate-y-2 hover:shadow-2xl hover:shadow-edu-blue/10 transition-all duration-500 border border-slate-100 shadow-xl rounded-[2.5rem] overflow-hidden h-full flex flex-col bg-white">
+                    <div className="h-56 relative overflow-hidden bg-slate-100">
+                      <img 
+                        src={courseImages[course.category] || courseImages["Tech Courses"]} 
+                        alt={course.title} 
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/10 transition-colors duration-500"></div>
+                    </div>
+                    <CardContent className="p-10 flex-1 flex flex-col relative bg-white">
+                      <div className="flex items-center justify-between mb-6">
+                        <span className="text-xs font-black uppercase tracking-widest text-white bg-edu-blue px-4 py-2 rounded-xl">
                           {course.category}
                         </span>
-                        <h3 className="font-heading font-bold text-2xl text-slate-900 dark:text-white mb-3 leading-tight group-hover:text-edu-blue transition-colors">
-                          {course.title}
+                        <div className="flex items-center gap-1.5 text-yellow-500 bg-yellow-50 px-3 py-1.5 rounded-xl">
+                          <Star className="w-4 h-4 fill-current" />
+                          <span className="text-sm font-black">{course.rating}</span>
+                        </div>
+                      </div>
+                      <h3 className="font-heading font-black text-3xl text-slate-900 mb-4 leading-none tracking-tight group-hover:text-edu-blue transition-colors">
+                        {course.title}
+                      </h3>
+                      <p className="text-slate-500 mb-8 flex-1 text-lg leading-relaxed">
+                        {course.description}
+                      </p>
+                      <div className="flex items-center justify-between pt-8 border-t border-slate-50 font-heading">
+                        <div className="flex flex-col">
+                          <span className="text-slate-400 text-sm font-bold uppercase tracking-wider">Starts from</span>
+                          <span className="font-black text-3xl text-slate-900">{course.price}</span>
+                        </div>
+                        <Link to="/contact">
+                          <Button className="bg-edu-pink hover:bg-edu-pink/90 text-white rounded-2xl h-14 px-8 text-lg font-black shadow-xl shadow-pink-200 hover:-translate-y-1 transition-all">
+                            Enroll Now
+                          </Button>
+                        </Link>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
+      {/* Parent Specific Trust Section / General Trust */}
+      <section className="py-32 bg-edu-red-brown text-white relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-1/3 h-full bg-white/5 -skew-x-12 translate-x-1/2"></div>
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <div>
+              <span className="text-edu-pink font-black uppercase tracking-[0.4em] mb-6 block">Trust & Excellence</span>
+              <h2 className="font-heading font-black text-5xl md:text-7xl mb-8 leading-tight">Why Parents Trust EduHub</h2>
+              <div className="space-y-8">
+                {[
+                  { icon: ShieldCheck, title: "Safety & Guidance", desc: "A secure environment with professional mentorship for every student." },
+                  { icon: Target, title: "Consistent Results", desc: "Top percentages in 10th & 12th boards year after year." },
+                  { icon: Users, title: "Expert Community", desc: "Connect with thousands of successful alumni globally." }
+                ].map((item, idx) => (
+                  <div key={idx} className="flex gap-6 group">
+                    <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-edu-pink transition-colors">
+                      <item.icon className="w-8 h-8" />
+                    </div>
+                    <div>
+                      <h4 className="font-black text-2xl mb-2">{item.title}</h4>
+                      <p className="text-white/60 text-lg leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="relative">
+              <div className="absolute -inset-10 bg-white/5 rounded-full blur-[100px]"></div>
+              <div className="grid grid-cols-2 gap-6 relative z-10">
+                <div className="bg-white/10 backdrop-blur-md p-10 rounded-[3rem] border border-white/20 text-center">
+                  <p className="text-5xl font-black mb-2">98%</p>
+                  <p className="text-slate-300 font-bold uppercase tracking-widest text-sm">Success Rate</p>
+                </div>
+                <div className="mt-12 bg-edu-pink p-10 rounded-[3rem] shadow-2xl text-center">
+                  <p className="text-5xl font-black mb-2">15+</p>
+                  <p className="text-white/80 font-bold uppercase tracking-widest text-sm">Years Exp</p>
+                </div>
+                <div className="bg-edu-blue p-10 rounded-[3rem] shadow-2xl text-center">
+                  <p className="text-5xl font-black mb-2">50+</p>
+                  <p className="text-white/80 font-bold uppercase tracking-widest text-sm">Main Branches</p>
+                </div>
+                <div className="mt-12 bg-white/10 backdrop-blur-md p-10 rounded-[3rem] border border-white/20 text-center">
+                  <p className="text-5xl font-black mb-2">10k+</p>
+                  <p className="text-slate-300 font-bold uppercase tracking-widest text-sm">Placements</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Categories Carousel */}
+      <section className="py-32 bg-slate-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-24">
+            <h2 className="font-heading font-black text-5xl text-slate-900 mb-6">Explore Our Categories</h2>
+            <div className="h-2 w-24 bg-edu-blue mx-auto rounded-full"></div>
+          </div>
+          
+          <Carousel className="w-full max-w-6xl mx-auto cursor-grab active:cursor-grabbing" opts={{ align: "start", dragFree: true }}>
+            <CarouselContent className="-ml-4 py-4">
+              {categoriesList.map((cat, idx) => (
+                <CarouselItem key={idx} className="pl-4 md:basis-1/2 lg:basis-1/3 p-4">
+                  <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
+                    <Card className="group hover:-translate-y-2 hover:shadow-2xl hover:shadow-edu-blue/10 transition-all duration-500 border-0 shadow-lg rounded-[2rem] overflow-hidden h-full flex flex-col bg-white">
+                      <div className="h-48 relative overflow-hidden bg-slate-100">
+                        <img 
+                          src={cat.image} 
+                          alt={cat.title} 
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        />
+                        <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/0 transition-colors duration-500"></div>
+                      </div>
+                      <CardContent className="p-8 flex-1 flex flex-col text-center">
+                        <h3 className="font-heading font-black text-2xl text-slate-900 mb-3 group-hover:text-edu-blue transition-colors">
+                          {cat.title}
                         </h3>
                         <p className="text-slate-500 mb-6 flex-1 text-lg">
-                          {course.description}
+                          {cat.desc}
                         </p>
-                        <div className="flex items-center gap-2 mb-6">
-                          <div className="flex text-yellow-500">
-                            {[...Array(5)].map((_, i) => (
-                              <Star key={i} className={`w-4 h-4 ${i < Math.floor(course.rating) ? "fill-current" : "opacity-30"}`} />
-                            ))}
-                          </div>
-                          <span className="text-sm font-bold text-slate-400">({course.students})</span>
-                        </div>
-                        <div className="flex items-center justify-between pt-6 border-t font-heading">
-                          <span className="font-black text-2xl text-edu-red-brown">{course.price}</span>
-                          <Link to="/courses">
-                            <Button className="bg-edu-pink hover:bg-edu-pink/90 text-white rounded-xl px-6 font-bold shadow-lg shadow-edu-pink/20">
-                              Enroll Now
-                            </Button>
-                          </Link>
-                        </div>
+                        <Link to="/courses">
+                          <Button className="w-full bg-slate-50 hover:bg-edu-blue text-edu-blue hover:text-white rounded-xl px-6 font-bold shadow-sm transition-colors border-2 border-slate-100 hover:border-edu-blue">
+                            Explore
+                          </Button>
+                        </Link>
                       </CardContent>
                     </Card>
                   </motion.div>
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <div className="hidden md:block">
-              <CarouselPrevious className="h-12 w-12 border-2 border-edu-blue text-edu-blue hover:bg-edu-blue hover:text-white -left-16" />
-              <CarouselNext className="h-12 w-12 border-2 border-edu-blue text-edu-blue hover:bg-edu-blue hover:text-white -right-16" />
-            </div>
           </Carousel>
         </div>
       </section>
 
       {/* Testimonials */}
-      <section className="py-24 bg-edu-blue text-white">
+      <section className="py-32 bg-edu-blue text-white">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="font-heading font-bold text-4xl md:text-5xl mb-4">Success Stories</h2>
-            <p className="text-blue-100 text-lg">Hear from our students who achieved their dreams.</p>
+          <div className="text-center mb-24">
+            <h2 className="font-heading font-black text-5xl md:text-7xl mb-8 tracking-tighter">Success Stories</h2>
+            <p className="text-blue-100 text-2xl max-w-2xl mx-auto font-medium">Hear from our students who achieved their dreams through personalized learning.</p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
             {testimonials.slice(0, 3).map((t, i) => (
               <motion.div 
                 key={t.id} 
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
-                className="bg-white p-8 rounded-3xl shadow-xl relative"
+                className="bg-white p-12 rounded-[3.5rem] shadow-2xl relative group"
               >
-                <div className="absolute -top-6 left-8 w-12 h-12 bg-edu-pink rounded-2xl flex items-center justify-center font-bold text-xl shadow-lg">
+                <div className="absolute -top-8 left-12 w-16 h-16 bg-edu-pink rounded-3xl flex items-center justify-center font-black text-2xl shadow-xl group-hover:rotate-6 transition-transform">
                   {t.avatar}
                 </div>
-                <div className="pt-4">
-                  <p className="text-slate-800 italic text-lg mb-6 leading-relaxed">"{t.text}"</p>
-                  <div className="border-t pt-6">
-                    <p className="font-heading font-bold text-slate-900">{t.name}</p>
-                    <p className="text-edu-blue font-semibold text-sm">{t.course}</p>
+                <div className="pt-8">
+                  <p className="text-slate-600 italic text-xl mb-10 leading-relaxed font-medium">"{t.text}"</p>
+                  <div className="border-t border-slate-50 pt-8 flex items-center justify-between">
+                    <div>
+                      <p className="font-black text-2xl text-slate-900">{t.name}</p>
+                      <p className="text-edu-blue font-black uppercase tracking-widest text-sm">{t.course}</p>
+                    </div>
+                    <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-edu-pink">
+                      <Heart className="w-6 h-6 fill-current" />
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -360,37 +574,37 @@ const Home = () => {
       </section>
 
       {/* Footer Contact CTA */}
-      <section className="py-24 bg-white dark:bg-slate-950">
+      <section className="py-32 bg-pink-50 ">
         <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto glass p-10 md:p-16 rounded-[40px] shadow-2xl overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-edu-pink/5 rounded-full -mr-32 -mt-32"></div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className="max-w-6xl mx-auto bg-slate-50 p-12 md:p-24 rounded-[4rem] shadow-inner relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-96 h-96 bg-edu-pink/5 rounded-full -mr-48 -mt-48 blur-[100px]"></div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center relative z-10">
               <div>
-                <span className="text-edu-blue font-black uppercase tracking-tighter text-6xl opacity-5 block mb-4">CONTACT</span>
-                <h2 className="font-heading font-black text-4xl md:text-6xl text-slate-900 dark:text-white mb-8">Ready to Start?</h2>
-                <div className="space-y-8">
-                  <div className="flex items-start gap-6">
-                    <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center shrink-0">
-                      <span className="text-2xl">📍</span>
+                <span className="text-edu-blue font-black uppercase tracking-[0.4em] text-xs block mb-8">Get In Touch</span>
+                <h2 className="font-heading font-black text-5xl md:text-7xl text-slate-900 mb-10 tracking-tighter">Ready to Start Your Journey?</h2>
+                <div className="space-y-10">
+                  <div className="flex items-center gap-8 group">
+                    <div className="w-16 h-16 bg-white rounded-[1.5rem] flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform text-edu-pink">
+                      <MapPin className="w-8 h-8" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-lg text-slate-700">Visit Us</h4>
-                      <p className="text-slate-500">123, Education Lane, Knowledge City, Maharashtra 411001</p>
+                      <h4 className="font-black text-xl text-slate-900 mb-1">Our Campus</h4>
+                      <p className="text-slate-500 font-medium">123 Education Lane, Knowledge City, Maharashtra</p>
                     </div>
                   </div>
-                  <div className="flex items-start gap-6">
-                    <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center shrink-0">
-                      <span className="text-2xl">📞</span>
+                  <div className="flex items-center gap-8 group">
+                    <div className="w-16 h-16 bg-white rounded-[1.5rem] flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform text-edu-blue">
+                      <Phone className="w-8 h-8" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-lg text-slate-700">Call Us</h4>
-                      <p className="text-slate-500 font-bold">+91 98765 43210</p>
+                      <h4 className="font-black text-xl text-slate-900 mb-1">Call for Counseling</h4>
+                      <p className="text-edu-pink font-black text-2xl">+91 98765 43210</p>
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="bg-white dark:bg-slate-900 p-8 md:p-10 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800">
-                <ContactForm title="Book a Free Session" />
+              <div className="bg-white p-10 md:p-14 rounded-[3.5rem] shadow-2xl border border-slate-100">
+                <ContactForm title="Book a Free Counseling Session" />
               </div>
             </div>
           </div>
